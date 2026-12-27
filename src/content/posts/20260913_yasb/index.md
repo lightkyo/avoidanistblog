@@ -6,7 +6,7 @@ image: './item/thumbnail.jpg'
 tags: [YASB Reborn, ステータスバー]
 category: 'ソフトウェア'
 draft: false 
-lang: ''
+lang: 'ja'
 ---
 
 Ubuntuのデスクトップって，画面上部に時刻とか設定ボタンとかあってカッコ良いですよね
