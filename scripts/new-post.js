@@ -1,5 +1,6 @@
-/* This is a script to create a new post markdown file with front-matter */
+/* This is a script to create a new post folder with front-matter */
 
+import { spawnSync } from "child_process"
 import fs from "fs"
 import path from "path"
 
@@ -12,48 +13,43 @@ function getDate() {
   return `${year}-${month}-${day}`
 }
 
-const args = process.argv.slice(2)
+// "YYYYMMDD_name/index" is also accepted
+const name = (process.argv[2] ?? "").replace(/(\/index)?(\.md)?\/?$/i, "")
 
-if (args.length === 0) {
-  console.error(`Error: No filename argument provided
-Usage: npm run new-post -- <filename>`)
+if (!name || /[/\\]/.test(name) || name.startsWith(".")) {
+  console.error(`Error: Invalid or missing post name
+Usage: pnpm new-post <name>`)
   process.exit(1) // Terminate the script and return error code 1
 }
 
-let fileName = args[0]
+const date = getDate()
+const folder = /^\d{8}_/.test(name) ? name : `${date.replaceAll("-", "")}_${name}`
+const postDir = path.join("src/content/posts", folder)
+const postPath = path.join(postDir, "index.md")
 
-// Add .md extension if not present
-const fileExtensionRegex = /\.(md|mdx)$/i
-if (!fileExtensionRegex.test(fileName)) {
-  fileName += ".md"
-}
-
-const targetDir = "./src/content/posts/"
-const fullPath = path.join(targetDir, fileName)
-
-if (fs.existsSync(fullPath)) {
-  console.error(`Error: File ${fullPath} already exists `)
+if (fs.existsSync(postPath)) {
+  console.error(`Error: File ${postPath} already exists`)
   process.exit(1)
 }
 
-// recursive mode creates multi-level directories
-const dirPath = path.dirname(fullPath)
-if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true })
-}
+fs.mkdirSync(path.join(postDir, "item"), { recursive: true })
 
 const content = `---
-title: ${args[0]}
-published: ${getDate()}
+title: '${name.replaceAll("'", "''")}'
+published: ${date}
 description: ''
 image: ''
 tags: []
 category: ''
-draft: false 
-lang: ''
+draft: false
+lang: 'ja'
 ---
+
 `
 
-fs.writeFileSync(path.join(targetDir, fileName), content)
+fs.writeFileSync(postPath, content)
 
-console.log(`Post ${fullPath} created`)
+console.log(`Post ${postPath} created`)
+
+// Open in VS Code; skipped silently if the "code" command is not available
+spawnSync("code", [postPath], { stdio: "ignore", shell: process.platform === "win32" })

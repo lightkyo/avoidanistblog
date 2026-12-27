@@ -40,10 +40,10 @@ http://localhost:4321 で確認できます。
 ### 1. ひな形を作る
 
 ```sh
-pnpm new-post YYYYMMDD_名前/index
+pnpm new-post 名前
 ```
 
-`src/content/posts/YYYYMMDD_名前/index.md` が作成されます。画像は同じフォルダか、その中の `item/` に置きます。
+今日の日付を付けた `src/content/posts/YYYYMMDD_名前/index.md` と `item/` が作成され、VS Codeで開きます。VS Codeでは、本文にスクリーンショットを貼り付ける（`Ctrl+V`）か、画像をドラッグ（エクスプローラーから `Shift` を押しながらドロップ）すると、`item/` に保存されてリンクが挿入されます。
 
 ### 2. frontmatterを埋める
 
